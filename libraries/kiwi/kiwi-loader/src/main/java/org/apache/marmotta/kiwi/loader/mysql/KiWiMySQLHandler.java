@@ -17,7 +17,7 @@
 
 package org.apache.marmotta.kiwi.loader.mysql;
 
-import com.mysql.jdbc.Statement;
+import com.mysql.cj.jdbc.StatementImpl;
 import org.apache.marmotta.kiwi.loader.KiWiLoaderConfiguration;
 import org.apache.marmotta.kiwi.loader.generic.KiWiBatchHandler;
 import org.apache.marmotta.kiwi.sail.KiWiStore;
@@ -25,7 +25,7 @@ import org.openrdf.rio.RDFHandler;
 
 import java.io.IOException;
 import java.sql.SQLException;
-
+import java.sql.Statement;
 /**
  * A fast-lane RDF import handler for MySQL backends. This importer takes advantage of the MySQL LOAD DATA command
  * that allows direct injection into the database. It works by creating an intermediate CSV buffer that is flushed into
@@ -47,7 +47,7 @@ public class KiWiMySQLHandler extends KiWiBatchHandler implements RDFHandler {
      */
     @Override
     protected void createIndexes() throws SQLException {
-        Statement statement = (com.mysql.jdbc.Statement)connection.getJDBCConnection().createStatement();
+        Statement statement = connection.getJDBCConnection().createStatement();
         statement.execute("ALTER TABLE nodes ENABLE KEYS");
         statement.execute("ALTER TABLE triples ENABLE KEYS");
         statement.execute("SET UNIQUE_CHECKS=1; ");
@@ -60,10 +60,12 @@ public class KiWiMySQLHandler extends KiWiBatchHandler implements RDFHandler {
      */
     @Override
     protected void flushBacklogInternal() throws SQLException {
-        try {
+
+        try (Statement statement = connection.getJDBCConnection().createStatement()) {
+            StatementImpl mysqlStatement = statement.unwrap(StatementImpl.class);
+
             // load node backlog
-            Statement statement = (com.mysql.jdbc.Statement)connection.getJDBCConnection().createStatement();
-            statement.setLocalInfileInputStream(MySQLLoadUtil.flushNodes(nodeBacklog));
+            mysqlStatement.setLocalInfileInputStream(MySQLLoadUtil.flushNodes(nodeBacklog));
             statement.execute(
                     "LOAD DATA LOCAL INFILE 'nodes.csv' " +
                             "INTO TABLE nodes " +
@@ -73,8 +75,8 @@ public class KiWiMySQLHandler extends KiWiBatchHandler implements RDFHandler {
                             "LINES TERMINATED BY '\\r\\n' " +
                             "(id,ntype,svalue,dvalue,ivalue,tvalue,bvalue,ltype,lang,createdAt)");
 
-
-            statement.setLocalInfileInputStream(MySQLLoadUtil.flushTriples(tripleBacklog));
+            // load triple backlog
+            mysqlStatement.setLocalInfileInputStream(MySQLLoadUtil.flushTriples(tripleBacklog));
             statement.execute(
                     "LOAD DATA LOCAL INFILE 'triples.csv' " +
                             "INTO TABLE triples " +
@@ -83,8 +85,8 @@ public class KiWiMySQLHandler extends KiWiBatchHandler implements RDFHandler {
                             "ESCAPED BY '\"' " +
                             "LINES TERMINATED BY '\\r\\n' " +
                             "(id,subject,predicate,object,context,creator,inferred,deleted,createdAt,deletedAt)");
-
             statement.close();
+
 
         } catch (IOException ex) {
             throw new SQLException("error while flushing out data",ex);
@@ -99,7 +101,7 @@ public class KiWiMySQLHandler extends KiWiBatchHandler implements RDFHandler {
      */
     @Override
     protected void dropIndexes() throws SQLException {
-        Statement statement = (com.mysql.jdbc.Statement)connection.getJDBCConnection().createStatement();
+        Statement statement = connection.getJDBCConnection().createStatement();
         statement.execute("SET UNIQUE_CHECKS=0; ");
         statement.execute("ALTER TABLE nodes DISABLE KEYS");
         statement.execute("ALTER TABLE triples DISABLE KEYS");
