@@ -58,7 +58,7 @@
 		<tomcat.version>11.0.29</tomcat.version>
 		<slf4j.version>1.7.36</slf4j.version>
 		<infinispan.version>9.1.7.Final</infinispan.version><!--9.1.7.Final -->
-		<protobuf-java.version>3.0.0-beta-4</protobuf-java.version>
+		<protobuf-java.version>4.36.2</protobuf-java.version>
 	</properties>
 
 	
