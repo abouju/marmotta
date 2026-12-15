@@ -45,7 +45,7 @@ public class JsonPathFunctionTest extends AbstractTestBase {
         ArrayList<String[]> data = new ArrayList<String[]>();
         data.add(new String[] { "$.string", "stringValue" });
         data.add(new String[] { "$.int", "0" });
-        data.add(new String[] { "$..child[0]", "a" });
+        data.add(new String[] { "$.array[0].child", "a" });
         data.add(new String[] { "$.array", "[{\"child\":\"a\"},{\"child\":\"b\"}]" });
         data.add(new String[] { "$..child", "[\"a\",\"b\"]" });
         return data;

@@ -72,14 +72,24 @@ public class JsonPathFunction<Node> extends SelectorFunction<Node> {
         }
         return result;
     }
-
+/*
     private List<String> doFilter(String in, Set<String> jsonpaths) {
         List<String> result = new ArrayList<>();
         for (String jsonpath : jsonpaths) {
             result.add(String.valueOf(JsonPath.read(in, jsonpath).toString()));
         }
         return result;
+    }*/
+    private List<String> doFilter(String in, Set<String> jsonpaths) {
+    List<String> result = new ArrayList<>();
+    for (String jsonpath : jsonpaths) {
+        Object value = JsonPath.read(in, jsonpath);
+        if (value != null) {
+            result.add(value.toString());
+        }
     }
+    return result;
+}
 
     @Override
     public String getSignature() {
