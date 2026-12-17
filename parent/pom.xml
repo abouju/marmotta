@@ -1794,7 +1794,7 @@
 			<dependency>
 				<groupId>org.jsoup</groupId>
 				<artifactId>jsoup</artifactId>
-				<version>1.14.3</version>
+				<version>1.24.1</version>
 			</dependency>
 
 			<dependency>

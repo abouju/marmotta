@@ -20,7 +20,7 @@ package org.apache.marmotta.ldpath.model.functions.html;
 
 import org.apache.marmotta.ldpath.model.functions.AbstractTextFilterFunction;
 import org.jsoup.Jsoup;
-import org.jsoup.safety.Whitelist;
+import org.jsoup.safety.Safelist;
 
 /**
  * Function to clean up HTML and remove all script and style elements from the content.
@@ -33,7 +33,7 @@ public class CleanHtmlFunction<Node> extends AbstractTextFilterFunction<Node> {
 
     @Override
     protected String doFilter(String in) {
-        return Jsoup.clean(in, Whitelist.basic());
+        return Jsoup.clean(in, Safelist.basic());
     }
     
     /**
